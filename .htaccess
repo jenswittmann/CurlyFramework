@@ -136,6 +136,19 @@ ExpiresByType font/woff2  "access plus 1 year"
     #Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net/combine/gh/ryersondmp/; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/gh/ryersondmp/; font-src 'self' data:; object-src 'none'; frame-src 'self'; worker-src 'self' blob:; connect-src 'self'"
 </IfModule>
 
+# Block countries (optional, only if the host provides mod_geoip)
+# Some hosts enable this on request to reduce load from abusive traffic.
+# Replace the country codes (ISO 3166-1 alpha-2) with your own list.
+# Without mod_geoip the <IfModule> is skipped, so it is safe to leave in.
+#<IfModule mod_geoip.c>
+#    GeoIPEnable On
+#    SetEnvIf GEOIP_COUNTRY_CODE ^(SG|IN|ID|PH)$ BlockCountry
+#    <RequireAll>
+#        Require all granted
+#        Require not env BlockCountry
+#    </RequireAll>
+#</IfModule>
+
 # Block AI bots and scrapers
 # Source: https://github.com/ai-robots-txt/ai.robots.txt
 # © ai-robots-txt contributors (MIT License)
