@@ -4,6 +4,18 @@ RewriteBase /
 # Prevent dot directories (hidden directories like .git) to be exposed to the public
 RewriteRule "/\.|^\.(?!well-known/)" - [F]
 
+## Protection against bot traffic (optional, all examples are commented out)
+
+# Block outdated Chrome versions (1-99, from 2022 and earlier), often sent by bot networks with fake user agents.
+# Current browsers send Chrome/100 or higher. Returns 403. Check for old kiosk devices or smart TVs first.
+#RewriteCond %{HTTP_USER_AGENT} "Chrome/[0-9]{1,2}\." [NC]
+#RewriteRule ^ - [F]
+
+# Answer missing static files and common CMS probes with 404 without starting PHP
+#RewriteCond %{REQUEST_FILENAME} !-f
+#RewriteRule \.(ico|css|js|map|png|jpe?g|gif|webp|avif|svg|woff2?|ttf|eot|mp4|webm)$ - [R=404,L,NC]
+#RewriteRule ^(wp-(admin|login|content|includes)|xmlrpc\.php|wlwmanifest\.xml) - [R=404,L,NC]
+
 # Develop locally, use images from production
 #RewriteCond %{REQUEST_URI} ^/upload/[^\/]*/.*$
 #RewriteRule ^(.*)$ https://REMOTE-URL.COM/$1 [QSA,L]
@@ -18,6 +30,17 @@ RewriteRule "/\.|^\.(?!well-known/)" - [F]
 #RewriteCond %{SERVER_PORT} !^443
 #RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+
+# Drop query strings on sites that do not use them (stops cache busting by bots).
+# Adjust the host and add exceptions for paths or parameters your site needs.
+# Placed after the www redirect to avoid a second redirect. Only GET/HEAD, existing files keep their query (?v=).
+#RewriteCond %{HTTP_HOST} ^(www\.)?example\.com$ [NC]
+#RewriteCond %{QUERY_STRING} .
+#RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+#RewriteCond %{REQUEST_URI} !^/(admin|assets|upload)/
+#RewriteCond %{QUERY_STRING} !(^|&)keep-this-param=
+#RewriteCond %{REQUEST_FILENAME} !-f
+#RewriteRule ^ %{REQUEST_URI}? [R=301,L]
 
 ## Kirby CMS
 
@@ -136,13 +159,19 @@ ExpiresByType font/woff2  "access plus 1 year"
     #Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net/combine/gh/ryersondmp/; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/gh/ryersondmp/; font-src 'self' data:; object-src 'none'; frame-src 'self'; worker-src 'self' blob:; connect-src 'self'"
 </IfModule>
 
-# Block countries (optional, only if the host provides mod_geoip)
+# Restrict countries (optional, only if the host provides mod_geoip)
 # Some hosts enable this on request to reduce load from abusive traffic.
 # Replace the country codes (ISO 3166-1 alpha-2) with your own list.
 # Without mod_geoip the <IfModule> is skipped, so it is safe to leave in.
+# Allowlist: everything outside DE/AT/CH is blocked. Requests without a country code stay allowed.
+# For a blocklist instead, use: SetEnvIf GEOIP_COUNTRY_CODE ^(SG|IN|ID|PH)$ BlockCountry
+# Search engines and link-preview bots crawl from the US, so they are exempted by user agent.
+# "google" covers Googlebot, Google-InspectionTool (Search Console URL inspection), GoogleOther etc.
+# The user agent can be faked, so this is no protection against targeted abuse.
 #<IfModule mod_geoip.c>
 #    GeoIPEnable On
-#    SetEnvIf GEOIP_COUNTRY_CODE ^(SG|IN|ID|PH)$ BlockCountry
+#    SetEnvIf GEOIP_COUNTRY_CODE ^(?!DE$|AT$|CH$).+$ BlockCountry
+#    SetEnvIfNoCase User-Agent "(google|bingbot|applebot|duckduckbot|facebookexternalhit|linkedinbot|twitterbot|whatsapp)" !BlockCountry
 #    <RequireAll>
 #        Require all granted
 #        Require not env BlockCountry
