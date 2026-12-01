@@ -18,6 +18,56 @@ RewriteRule "/\.|^\.(?!well-known/)" - [F]
 #RewriteCond %{SERVER_PORT} !^443
 #RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+### Protection against bot traffic (optional, everything in this block is commented out)
+# Place it after the www redirect so a request is not redirected twice.
+
+# Block outdated Chrome versions (1-99, from 2022 and earlier), often sent by bot networks with fake user agents.
+# Current browsers send Chrome/100 or higher. Returns 403. Check for old kiosk devices or smart TVs first.
+#RewriteCond %{HTTP_USER_AGENT} "Chrome/[0-9]{1,2}\." [NC]
+#RewriteRule ^ - [F]
+
+# Answer missing static files and common CMS probes with 404 without starting PHP
+#RewriteCond %{REQUEST_FILENAME} !-f
+#RewriteRule \.(ico|css|js|map|png|jpe?g|gif|webp|avif|svg|woff2?|ttf|eot|mp4|webm)$ - [R=404,L,NC]
+#RewriteRule ^(wp-(admin|login|content|includes)|xmlrpc\.php|wlwmanifest\.xml) - [R=404,L,NC]
+
+# Crawler traps: crawlers that ignore <base href> resolve relative links against the current URL and build
+# endless nested paths such as /film/1/film/2/film/3/. The CMS often answers these with 200.
+# Prefer absolute links (leading slash, or the "abs" scheme of the CMS) and answer nested prefixes with 404.
+# Replace film|event with your own path prefixes. A prefix must only appear once.
+#RewriteRule ^(?:film|event)/[0-9]+/(?:.*/)?(?:film|event)/[0-9]+(?:/|$) - [R=404,L,NC]
+
+# Drop query strings on sites that do not use them (stops cache busting by bots).
+# Adjust the host and add exceptions for paths or parameters your site needs.
+# Only GET/HEAD are redirected, existing files keep their query (?v=).
+#RewriteCond %{HTTP_HOST} ^(www\.)?example\.com$ [NC]
+#RewriteCond %{QUERY_STRING} .
+#RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+#RewriteCond %{REQUEST_URI} !^/(admin|assets|upload)/
+#RewriteCond %{QUERY_STRING} !(^|&)keep-this-param=
+#RewriteCond %{REQUEST_FILENAME} !-f
+#RewriteRule ^ %{REQUEST_URI}? [R=301,L]
+
+# Restrict countries (needs mod_geoip, skipped if the module is missing)
+# Some hosts enable this on request. Replace the country codes (ISO 3166-1 alpha-2) with your own list.
+# Allowlist: everything outside DE/AT/CH is blocked. Requests without a country code stay allowed.
+# For a blocklist instead, use: SetEnvIf GEOIP_COUNTRY_CODE ^(SG|IN|ID|PH)$ BlockCountry
+# Search engines and link preview bots crawl from the US, so they are exempted by user agent.
+# "google" covers Googlebot, Google-InspectionTool (Search Console URL inspection), GoogleOther etc.
+# The user agent can be faked, so this is no protection against targeted abuse.
+#<IfModule mod_geoip.c>
+#    GeoIPEnable On
+#    SetEnvIf GEOIP_COUNTRY_CODE ^(?!DE$|AT$|CH$).+$ BlockCountry
+#    SetEnvIfNoCase User-Agent "(google|bingbot|applebot|duckduckbot|facebookexternalhit|linkedinbot|twitterbot|whatsapp)" !BlockCountry
+#    # Monitoring services (e.g. SiteDash) check from their own servers. Exempt their user agent and any signed endpoint.
+#    SetEnvIfNoCase User-Agent "SiteDash" !BlockCountry
+#    SetEnvIf Request_URI "^/assets/components/sitedashclient/pull\.php$" !BlockCountry
+#    <RequireAll>
+#        Require all granted
+#        Require not env BlockCountry
+#    </RequireAll>
+#</IfModule>
+### /Protection
 
 ## Kirby CMS
 
