@@ -31,6 +31,12 @@ RewriteRule "/\.|^\.(?!well-known/)" - [F]
 #RewriteRule \.(ico|css|js|map|png|jpe?g|gif|webp|avif|svg|woff2?|ttf|eot|mp4|webm)$ - [R=404,L,NC]
 #RewriteRule ^(wp-(admin|login|content|includes)|xmlrpc\.php|wlwmanifest\.xml) - [R=404,L,NC]
 
+# Crawler traps: crawlers that ignore <base href> resolve relative links against the current URL and build
+# endless nested paths such as /film/1/film/2/film/3/. The CMS often answers these with 200.
+# Prefer absolute links (leading slash, or the "abs" scheme of the CMS) and answer nested prefixes with 404.
+# Replace film|event with your own path prefixes. A prefix must only appear once.
+#RewriteRule ^(?:film|event)/[0-9]+/(?:.*/)?(?:film|event)/[0-9]+(?:/|$) - [R=404,L,NC]
+
 # Drop query strings on sites that do not use them (stops cache busting by bots).
 # Adjust the host and add exceptions for paths or parameters your site needs.
 # Only GET/HEAD are redirected, existing files keep their query (?v=).
@@ -53,6 +59,9 @@ RewriteRule "/\.|^\.(?!well-known/)" - [F]
 #    GeoIPEnable On
 #    SetEnvIf GEOIP_COUNTRY_CODE ^(?!DE$|AT$|CH$).+$ BlockCountry
 #    SetEnvIfNoCase User-Agent "(google|bingbot|applebot|duckduckbot|facebookexternalhit|linkedinbot|twitterbot|whatsapp)" !BlockCountry
+#    # Monitoring services (e.g. SiteDash) check from their own servers. Exempt their user agent and any signed endpoint.
+#    SetEnvIfNoCase User-Agent "SiteDash" !BlockCountry
+#    SetEnvIf Request_URI "^/assets/components/sitedashclient/pull\.php$" !BlockCountry
 #    <RequireAll>
 #        Require all granted
 #        Require not env BlockCountry
