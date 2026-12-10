@@ -36,6 +36,15 @@
     pointer-events: none;
 }
 
+// image protection: no context menu, drag & drop or long-press callout on the image itself
+// (a screenshot stays possible, nothing in the browser can prevent that)
+.img-protect {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
 // alpinejs
 [x-cloak] {
     display: none !important;
