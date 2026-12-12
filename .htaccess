@@ -143,6 +143,10 @@ AddType font/woff2 .woff2
     # Hide PHP version
     Header unset X-Powered-By
     Header always unset X-Powered-By
+
+    # Serve files with an unknown type as plain text instead of no Content-Type, so browsers don't sniff
+    # a type of their own (hardens against malicious uploads). Add AddType lines for types Apache doesn't know.
+    Header set Content-Type "text/plain" "expr=-z %{CONTENT_TYPE}"
 	
     # CSP strict
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-src 'self'; worker-src 'self'; connect-src 'self'"
