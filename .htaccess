@@ -1,4 +1,6 @@
 # Disable directory listings
+# Needs AllowOverride Options. If the host does not allow it, this line causes a 500 error:
+# remove it and use <IfModule mod_autoindex.c> IndexIgnore * </IfModule> instead.
 Options -Indexes
 
 RewriteEngine On
@@ -7,9 +9,10 @@ RewriteBase /
 # Prevent dot directories (hidden directories like .git) to be exposed to the public
 RewriteRule "/\.|^\.(?!well-known/)" - [F]
 
-# Block project and meta files (docs, lockfiles, configs) from being accessed directly
-<FilesMatch "(\.(md|lock|ya?ml)|package(-lock)?\.json|composer\.json|bs-config\.js|CNAME|LICENSE)$">
-	Require all denied
+# Block project and meta files (docs, lockfiles, configs, dumps, logs, backups) from being accessed directly.
+# Case-insensitive; the file names are anchored so that e.g. datapackage.json is not matched.
+<FilesMatch "(?i)(\.(md|lock|ya?ml|sql|log|bak|ini|sh)|^(package(-lock)?\.json|composer\.json|bs-config\.js|CNAME|LICENSE))$">
+    Require all denied
 </FilesMatch>
 
 # Block dependency folders and uncompiled sources (only public/ is meant to be served)
@@ -38,6 +41,8 @@ RewriteRule ^(vendor|node_modules|resources)/ - [R=404,L]
 #RewriteRule ^ - [F]
 
 # Answer missing static files and common CMS probes with 404 without starting PHP
+# /media/ is excluded: Kirby creates thumbnails and media files on the first request through index.php.
+#RewriteCond %{REQUEST_URI} !^/media/
 #RewriteCond %{REQUEST_FILENAME} !-f
 #RewriteRule \.(ico|css|js|map|png|jpe?g|gif|webp|avif|svg|woff2?|ttf|eot|mp4|webm)$ - [R=404,L,NC]
 #RewriteRule ^(wp-(admin|login|content|includes)|xmlrpc\.php|wlwmanifest\.xml) - [R=404,L,NC]
@@ -118,71 +123,45 @@ RewriteRule ^(.*)$ index.php?q=$1 [L,QSA]
 SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
 
 # compression
-<IfModule mod_deflate.c>
-	AddOutputFilterByType DEFLATE application/javascript
-	AddOutputFilterByType DEFLATE application/rss+xml
-	AddOutputFilterByType DEFLATE application/vnd.ms-fontobject
-	AddOutputFilterByType DEFLATE application/x-font
-	AddOutputFilterByType DEFLATE application/x-font-opentype
-	AddOutputFilterByType DEFLATE application/x-font-otf
-	AddOutputFilterByType DEFLATE application/x-font-truetype
-	AddOutputFilterByType DEFLATE application/x-font-ttf
-	AddOutputFilterByType DEFLATE application/x-javascript
-	AddOutputFilterByType DEFLATE application/xhtml+xml
-	AddOutputFilterByType DEFLATE application/xml
-	AddOutputFilterByType DEFLATE font/opentype
-	AddOutputFilterByType DEFLATE font/otf
-	AddOutputFilterByType DEFLATE font/ttf
-	AddOutputFilterByType DEFLATE font/woff
-	AddOutputFilterByType DEFLATE font/woff2
-	AddOutputFilterByType DEFLATE image/svg+xml
-	AddOutputFilterByType DEFLATE image/x-icon
-	AddOutputFilterByType DEFLATE text/css
-	AddOutputFilterByType DEFLATE text/html
-	AddOutputFilterByType DEFLATE text/shtml
-	AddOutputFilterByType DEFLATE text/javascript
-	AddOutputFilterByType DEFLATE text/plain
-	AddOutputFilterByType DEFLATE text/xml
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json application/ld+json application/manifest+json application/rss+xml application/vnd.ms-fontobject application/xhtml+xml application/xml font/opentype font/otf font/ttf image/svg+xml image/x-icon text/css text/html text/javascript text/plain text/vtt text/xml
 </IfModule>
-<ifModule mod_gzip.c>
-	mod_gzip_on Yes
-	mod_gzip_dechunk Yes
-	#mod_gzip_item_include file \.(html?|txt|css|js|php|pl)$
-	#mod_gzip_item_include mime ^application/x-javascript.*
-	#mod_gzip_item_include mime ^text/.*
-	#mod_gzip_item_exclude rspheader ^Content-Encoding:.*gzip.*
-	#mod_gzip_item_exclude mime ^image/.*
-</ifModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/javascript application/json application/ld+json application/manifest+json application/rss+xml application/vnd.ms-fontobject application/xhtml+xml application/xml font/opentype font/otf font/ttf image/svg+xml image/x-icon text/css text/html text/javascript text/plain text/vtt text/xml
+</IfModule>
 
 # mime types
+# Apache's bundled mime.types does not always list these (e.g. MAMP PRO)
 <IfModule mod_mime.c>
+    AddType font/woff2 .woff2
     AddType text/vtt .vtt
 </IfModule>
 
 # caching
 FileETag MTime Size
-AddType font/woff2 .woff2
 
 <IfModule mod_expires.c>
-	ExpiresActive On
+    ExpiresActive On
 
-	ExpiresByType text/css "access plus 12 months"
-	ExpiresByType text/javascript "access plus 12 months"
+    ExpiresByType text/css "access plus 12 months"
+    ExpiresByType text/javascript "access plus 12 months"
+    ExpiresByType application/javascript "access plus 12 months"
 
-	ExpiresByType image/gif "access plus 12 months"
-	ExpiresByType image/jpeg "access plus 12 months"
-	ExpiresByType image/png "access plus 12 months"
-	ExpiresByType image/webp "access plus 12 months"
-	ExpiresByType image/avif "access plus 12 months"
-	ExpiresByType image/x-icon "access plus 12 months"
-	ExpiresByType video/mp4 "access plus 4 months"
-	ExpiresByType video/webm "access plus 4 months"
+    ExpiresByType image/gif "access plus 12 months"
+    ExpiresByType image/jpeg "access plus 12 months"
+    ExpiresByType image/png "access plus 12 months"
+    ExpiresByType image/webp "access plus 12 months"
+    ExpiresByType image/avif "access plus 12 months"
+    ExpiresByType image/svg+xml "access plus 12 months"
+    ExpiresByType image/x-icon "access plus 12 months"
+    ExpiresByType video/mp4 "access plus 4 months"
+    ExpiresByType video/webm "access plus 4 months"
 
-	ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
 
-	<FilesMatch "\.(ico|jpg|jpeg|png|webp|avif|svg|gif|js|css)$">
-		ExpiresDefault "access plus 1 year"
-	</FilesMatch>
+    <FilesMatch "\.(ico|jpg|jpeg|png|webp|avif|svg|gif|js|css)$">
+        ExpiresDefault "access plus 1 year"
+    </FilesMatch>
 </IfModule>
 
 # headers
@@ -193,19 +172,23 @@ AddType font/woff2 .woff2
     Header always set Referrer-Policy "no-referrer"
     Header always set Permissions-Policy "accelerometer=(), autoplay=(self), camera=(), encrypted-media=(), fullscreen=(self), geolocation=(self), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(self), usb=()"
     # Browsers ignore HSTS over plain HTTP, so it is safe to send unconditionally (env=HTTPS fails behind proxies)
-    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    Header always set Strict-Transport-Security "max-age=31536000"
+    # Once the site and all its subdomains are HTTPS-only, use this instead. "preload" is a commitment that is
+    # hard to undo, it only takes effect after submitting the domain to https://hstspreload.org
+    #Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 
-    # Hide PHP version
+    # Hide PHP version (both: "always" also covers error responses)
     Header unset X-Powered-By
     Header always unset X-Powered-By
 
     # Serve files with an unknown type as plain text instead of no Content-Type, so browsers don't sniff
     # a type of their own (hardens against malicious uploads). Add AddType lines for types Apache doesn't know.
     Header set Content-Type "text/plain" "expr=-z %{CONTENT_TYPE}"
-	
-    # CSP strict
+
+    # CSP: 'unsafe-inline' and 'unsafe-eval' are needed for Alpine.js (its CSP build avoids unsafe-eval), so this is
+    # not a strict policy. Everything else is restricted to the own origin.
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-src 'self'; worker-src 'self'; connect-src 'self'"
-    
+
     # CSP allow sally.js CDN
     #Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net/combine/gh/ryersondmp/; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/gh/ryersondmp/; font-src 'self' data:; object-src 'none'; frame-src 'self'; worker-src 'self' blob:; connect-src 'self'"
 </IfModule>
