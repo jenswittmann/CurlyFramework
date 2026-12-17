@@ -22,7 +22,10 @@
     },
     "author": "Jens Wittmann",
     "main": "index.html",
-    "repository": {},
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jenswittmann/CurlyFramework.git"
+    },
     "license": "GPL-3.0",
     "name": "curlyframework",
     "keywords": [
