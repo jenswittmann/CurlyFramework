@@ -112,7 +112,15 @@ Border radius: `br0`–`br4`, `br-100`, `br-pill`. Directional: `br--top`, `br--
 
 **Typography:** Weight `fw1`–`fw9`, `b`, `normal`. Alignment `tl`, `tr`, `tc`, `tj`. Transform `ttu`, `ttl`, `ttc`. Decoration `underline`, `no-underline`, `strike`. Line height `lh-solid` (1), `lh-title` (1.25), `lh-copy` (1.5).
 
-**Visibility/opacity:** `o-0`–`o-100`, `v-hidden`, `v-visible`, `clip`, `clip-{s,m,l}` (responsive-only: visually-hidden-but-accessible starting at that breakpoint).
+**Visibility/opacity:** `o-0`–`o-100`, `v-hidden`, `v-visible`, `clip`, `clip-{s,m,l}` (visually-hidden-but-accessible from that breakpoint up), `no-clip-{s,m,l}` (reverse a `clip` again from that breakpoint up).
+
+**Overflow:** `overflow-{auto,clip,hidden,scroll,visible}`, `overflow-x-{auto,clip,hidden,scroll,visible}`, `overflow-y-{auto,hidden,scroll,visible}`, plus responsive `-s`, `-m`, `-l` variants of the `x` ones. Prefer `clip` over `hidden` to cut off horizontal bleed: it does not create a scroll container and leaves the other axis untouched.
+
+**Effects:**
+- `.gradient`: transparent-to-color overlay. Configure with `--gradient-color`, `--gradient-start`, `--gradient-end`, `--gradient-direction`, per instance via inline `style`.
+- `.text-vertical`: text rotated 90°, reading bottom to top.
+- `.img-protect`: no dragging and no long-press menu on an image (e.g. portraits). Wrap the image in a parent if it needs to be a link, and keep its `alt`.
+- `.pointer-events-none`: the element ignores clicks.
 
 **Z-index:** `z-0`–`z-5`, `z-999`, `z-9999`, `z-max`.
 

@@ -165,7 +165,11 @@ Directional: `br--top`, `br--bottom`, `br--left`, `br--right`
 
 **Typography:** Weight `fw1`–`fw9`, `b`, `normal` · Alignment `tl`, `tr`, `tc`, `tj` · Transform `ttu`, `ttl`, `ttc` · Decoration `underline`, `no-underline`, `strike` · Line height `lh-solid` (1), `lh-title` (1.25), `lh-copy` (1.5)
 
-**Visibility:** Opacity `o-0`–`o-100` · `v-hidden`, `v-visible`, `clip`
+**Visibility:** Opacity `o-0`–`o-100` · `v-hidden`, `v-visible`, `clip`, `clip-{s,m,l}` · `no-clip-{s,m,l}` (reverse a clip from that breakpoint up)
+
+**Overflow:** `overflow-{auto,clip,hidden,scroll,visible}`, `overflow-x-{auto,clip,hidden,scroll,visible}` (+ `-s`, `-m`, `-l`), `overflow-y-{auto,hidden,scroll,visible}`
+
+**Effects:** `.gradient` (`--gradient-color`, `--gradient-start`, `--gradient-end`, `--gradient-direction`) · `.text-vertical` · `.img-protect` · `.pointer-events-none`
 
 **Z-index:** `z-0`–`z-5`, `z-999`, `z-9999`, `z-max`
 
