@@ -47,12 +47,13 @@
         "leipzig"
     ],
     "devDependencies": {
+        "@playwright/test": "^1.66.1",
         "browser-sync": "*",
         "chokidar-cli": "*",
         "esbuild": ">=0.28.1",
         "lightningcss-cli": "*",
-        "purgecss": "*",
         "prettier": "*",
+        "purgecss": "*",
         "sass": "*",
         "terser": "*"
     },

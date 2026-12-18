@@ -6,3 +6,4 @@ node_modules/*
 package-lock.json
 public/css/*.src.css
 /_jekyll/_site
+test-results/
