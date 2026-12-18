@@ -1,0 +1,36 @@
+id: modal-focus-trap
+title: 'Modal traps focus and returns it to the open button'
+type: positive
+description: 'Verify that focus stays inside the first sample modal while it is open and returns to the open button after it closes.'
+
+preconditions:
+  - 'The samples page is loaded'
+  - 'The modal is closed'
+
+start_location: 'https://curlyframe.work/docs/samples.html'
+expected_result: 'Focus cycles between the link and the close button inside the dialog, and lands on the open button again after closing'
+
+steps:
+  # open with the keyboard
+  - locate: button "open" within article "Sample Modal"
+  - focus: button "open" within article "Sample Modal"
+  - verify: button "open" within article "Sample Modal" attribute "aria-expanded" is "false"
+  - activate: button "open" within article "Sample Modal" via keyboard
+  - verify: visible dialog
+  # no aria-expanded="true" check on the open button here: x-trap.inert hides it from the accessibility tree while the dialog is open
+
+  # focus moves into the dialog
+  - verify: focus link "example link" within dialog
+
+  # Tab cycles inside the dialog and does not leave it
+  - keyboard: Tab
+  - verify: focus button "close" within dialog
+  - keyboard: Tab
+  - verify: focus link "example link" within dialog
+  - keyboard: Shift+Tab
+  - verify: focus button "close" within dialog
+
+  # close and return focus
+  - activate: button "close" within dialog via keyboard
+  - verify: hidden dialog
+  - verify: focus button "open" within article "Sample Modal"
