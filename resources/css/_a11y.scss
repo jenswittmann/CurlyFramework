@@ -40,3 +40,10 @@
     outline-offset: 3px;
     box-shadow: 0 0 0 5px #000;
 }
+
+// a separate rule on purpose: browsers without ::scroll-marker drop the whole selector list
+*::scroll-marker:focus-visible {
+    outline: 3px #fff solid;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px #000;
+}

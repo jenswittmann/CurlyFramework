@@ -74,6 +74,66 @@
 
     &__item {
         scroll-snap-align: start;
+
+        &--center {
+            scroll-snap-align: center;
+        }
+    }
+}
+
+// css-only slider dots via ::scroll-marker, pairs with .scrollsnap/.scrollsnap--x/.scrollsnap__item
+// see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::scroll-marker
+// override the dot color via inline style="--dot-color: var(--violet-5)",
+// it needs a contrast of at least 3:1 against the background (WCAG 1.4.11)
+// browsers without ::scroll-marker show a plain scroll snap slider
+.scrollsnap-dots {
+    // size plus gap keeps 24px between the dot centres (WCAG 2.5.8)
+    --dot-size: 0.75rem;
+    --dot-gap: 0.75rem;
+    --dot-color: var(--blue-5);
+
+    scroll-marker-group: after;
+
+    &::scroll-marker-group {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: var(--dot-gap);
+        margin-block-start: var(--spacing-3);
+        // the group is a sibling of the slider: inside a flex column with
+        // align-items: center it would shrink to zero width and hide the dots
+        align-self: stretch;
+    }
+
+    .scrollsnap__item {
+        &::scroll-marker {
+            // the text after the slash names the dot for screen readers
+            content: '' / attr(data-label);
+            width: var(--dot-size);
+            height: var(--dot-size);
+            box-sizing: border-box;
+            border: 2px solid var(--dot-color);
+            border-radius: 50%;
+            background-color: transparent;
+            transition: background-color var(--animation-time-small);
+        }
+
+        // filled vs. outlined, both at full contrast
+        &::scroll-marker:target-current {
+            background-color: var(--dot-color);
+
+            @media (forced-colors: active) {
+                background-color: CanvasText;
+            }
+        }
+    }
+
+    // pairs with .scrollsnap-dots: turns the dots + scroll-marker-group off again
+    // once a slider switches to a static grid at the medium breakpoint (desktop)
+    &-none-m {
+        @media (--breakpoint-medium) {
+            scroll-marker-group: none;
+        }
     }
 }
 
