@@ -531,6 +531,7 @@ Every consumer project should also ship `/.well-known/security.txt` (RFC 9116) a
 
 - **CSS:** Only classes from the compiled styleguide (`public/css/style.css`). Never Tailwind, Bootstrap, or external frameworks.
 - **Utility classes first:** Compose with the existing utility classes; write custom BEM/SCSS only when utilities are not enough.
+- **Avoid inline styles:** no `style="…"` where a utility class, a design token or an SCSS rule can do the job, also for values that come from the CMS (map them to class names in the template). Keep `style` for values only known per instance, e.g. an image's aspect ratio or the `--gradient-*` custom properties.
 - **Templates:** Match syntax to the target consumer system — Fenom for MODX Revolution, Antlers for Statamic, native Kirby PHP templates/Kirbytext for Kirby. Never mix syntaxes or use Blade/Twig/Smarty.
 - **JS:** Alpine.js v3 only. No React, Vue, jQuery, or other libraries.
 - **Accessibility first:** WCAG 2.2 — ARIA attributes, keyboard navigation, screen reader support on all interactive components.
