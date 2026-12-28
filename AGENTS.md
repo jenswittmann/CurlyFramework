@@ -167,6 +167,16 @@ class="{component-specific classes} {position} {overflow} {display} {width/heigh
 
 Apply this consistently regardless of the consuming templating language (Fenom, Kirby PHP, Antlers). It keeps class lists scannable and keeps diffs predictable when a class is added or changed. When touching an existing `class` attribute that doesn't follow this order, it's fine to leave unrelated classes alone rather than reordering the whole attribute as a drive-by change — but any classes you add or edit should land in their correct category slot.
 
+### Writing tags with dynamic classes and attributes
+
+Classes that every variant gets belong in the `class="…"` attribute itself, not in each branch of a `match` or condition. A tag with conditional or long attributes is written with one attribute per line:
+
+```php
+<section
+    <?= $anchor !== '' ? 'id="' . esc($anchor, 'attr') . '"' : '' ?>
+    class="p4 mb5 <?= $classes ?>">
+```
+
 ### Nesting component modifier classes in SCSS
 
 When a class only ever pairs with one specific component — never used standalone or with anything else — nest it inside that component's own SCSS rule with `&-suffix`, so the class name itself reflects the pairing:
@@ -531,6 +541,7 @@ Every consumer project should also ship `/.well-known/security.txt` (RFC 9116) a
 
 - **CSS:** Only classes from the compiled styleguide (`public/css/style.css`). Never Tailwind, Bootstrap, or external frameworks.
 - **Utility classes first:** Compose with the existing utility classes; write custom BEM/SCSS only when utilities are not enough.
+- **Avoid inline styles:** no `style="…"` where a utility class, a design token or an SCSS rule can do the job, also for values that come from the CMS (map them to class names in the template). Keep `style` for values only known per instance, e.g. an image's aspect ratio or the `--gradient-*` custom properties.
 - **Templates:** Match syntax to the target consumer system — Fenom for MODX Revolution, Antlers for Statamic, native Kirby PHP templates/Kirbytext for Kirby. Never mix syntaxes or use Blade/Twig/Smarty.
 - **JS:** Alpine.js v3 only. No React, Vue, jQuery, or other libraries.
 - **Accessibility first:** WCAG 2.2 — ARIA attributes, keyboard navigation, screen reader support on all interactive components.
