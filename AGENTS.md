@@ -167,6 +167,16 @@ class="{component-specific classes} {position} {overflow} {display} {width/heigh
 
 Apply this consistently regardless of the consuming templating language (Fenom, Kirby PHP, Antlers). It keeps class lists scannable and keeps diffs predictable when a class is added or changed. When touching an existing `class` attribute that doesn't follow this order, it's fine to leave unrelated classes alone rather than reordering the whole attribute as a drive-by change — but any classes you add or edit should land in their correct category slot.
 
+### Writing tags with dynamic classes and attributes
+
+Classes that every variant gets belong in the `class="…"` attribute itself, not in each branch of a `match` or condition. A tag with conditional or long attributes is written with one attribute per line:
+
+```php
+<section
+    <?= $anchor !== '' ? 'id="' . esc($anchor, 'attr') . '"' : '' ?>
+    class="p4 mb5 <?= $classes ?>">
+```
+
 ### Nesting component modifier classes in SCSS
 
 When a class only ever pairs with one specific component — never used standalone or with anything else — nest it inside that component's own SCSS rule with `&-suffix`, so the class name itself reflects the pairing:
