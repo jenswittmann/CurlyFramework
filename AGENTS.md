@@ -281,6 +281,8 @@ When asked to export a Figma design into code:
 
 All interactivity uses **Alpine.js v3**. Do not introduce other JS frameworks or libraries. Entry point: `resources/js/bundle.js`.
 
+Place the script tag for `public/js/script.js` (with `defer`) right before `</body>`, never in `<head>`.
+
 Available Alpine plugins:
 - `@alpinejs/focus` (`x-trap`)
 - `@alpinejs/intersect` (`x-intersect`)
